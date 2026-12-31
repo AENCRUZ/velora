@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VELORA for Android</title>
+<meta name="description" content="VELORA is a free photo editor for Android. It works fully offline, with no account, ads or fees.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#161616">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='24 28 60 58' fill='none' stroke-linecap='round'%3E%3Cpath d='M34 38v12M41 38v22M67 38v22M74 38v12M47.5 38v30M60.5 38v30' stroke='%23999' stroke-width='3.5'/%3E%3Cpath d='M54 38v38' stroke='%23FF7A3D' stroke-width='4.5'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:"Instrument Sans";src:url(fonts/InstrumentSans.woff2) format("woff2");font-weight:400 700;font-stretch:75% 100%;font-display:swap}
+@font-face{font-family:"Spline Sans Mono";src:url(fonts/SplineSansMono.woff2) format("woff2");font-weight:300 700;font-display:swap}
+:root{color-scheme:dark;--room:#161616;--panel:#1e1e1e;--raised:#2a2a2a;--line:#3a3a3a;--ink:#f2f2f2;--quiet:#ababab;--light:#ff7a3d;--on:#1c0b02}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:24px;background:var(--room)}
+body{margin:0;background:var(--room);color:var(--ink);font:17px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0;padding:0}
+h1,h2{font-weight:600;font-stretch:84%;letter-spacing:-.015em;line-height:1.04;text-wrap:balance}
+h1{font-size:clamp(36px,5.2vw,60px)}
+h2{font-size:clamp(31px,4vw,46px)}
+h3{font-size:19px;font-weight:600;line-height:1.3}
+p{text-wrap:pretty}
+a{color:inherit;text-underline-offset:4px;text-decoration-color:var(--quiet)}
+a:hover{text-decoration-color:var(--light)}
+:focus-visible{outline:3px solid var(--light);outline-offset:4px;border-radius:6px}
+img{display:block;max-width:100%;height:auto}
+.wrap{max-width:1240px;margin-inline:auto;padding-inline:max(5vw,20px)}
+.quiet{color:var(--quiet)}
+
+header{display:flex;align-items:center;gap:28px;min-height:68px}
+header .name{display:flex;align-items:center;gap:8px;margin-right:auto;font-weight:600;font-size:20px;letter-spacing:.14em;text-decoration:none}
+header svg{width:34px;height:33px}
+header nav{display:flex;gap:26px}
+header nav a{font-size:16px;text-decoration:none;padding-block:10px}
+header nav a:hover{text-decoration:underline}
+header .small{min-height:44px;padding:8px 20px;font-size:16px}
+
+.photo{position:relative;height:clamp(230px,38vh,520px);background:#d9b79a;overflow:hidden}
+.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:72% 42%}
+.ruler{position:relative;background:var(--panel);cursor:ew-resize;touch-action:pan-y;user-select:none;-webkit-user-select:none;padding-top:10px}
+.ruler output{display:block;text-align:center;font:500 24px/1.2 "Spline Sans Mono",ui-monospace,monospace}
+.ruler canvas{display:block;width:100%;height:50px;margin-top:6px}
+.ruler p{text-align:center;font-size:14px;color:var(--quiet);padding:4px 20px 12px}
+
+.start{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px 64px;align-items:end;padding-block:clamp(26px,3vw,40px) clamp(56px,7vw,96px)}
+.start h1+p{margin-top:16px;max-width:52ch;color:var(--quiet);font-size:18px}
+.get{display:grid;gap:12px}
+.button{display:flex;justify-content:center;align-items:center;min-height:58px;padding:12px 26px;border-radius:99px;background:var(--light);color:var(--on);font-weight:600;font-size:18px;text-align:center;text-decoration:none}
+.button:hover{background:#ff8f5b}
+.get p{font-size:15px;color:var(--quiet);text-align:center}
+
+section{padding-block:clamp(56px,7vw,100px)}
+.on{background:var(--panel)}
+
+.face{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:32px 72px;align-items:start}
+.face h2+p,.lead{margin-top:16px;color:var(--quiet);max-width:56ch}
+dl{display:grid}
+dl div{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:4px 20px;padding-block:15px;border-top:1px solid var(--line)}
+dl div:first-child{border-top:0;padding-top:4px}
+dt{font-weight:600}
+dd{color:var(--quiet)}
+
+.shades{display:flex;margin-top:clamp(40px,5vw,72px)}
+.shades button{flex:1;height:clamp(120px,17vw,220px);border:0;padding:0;cursor:pointer;transition:flex-grow .25s}
+.shades button[aria-pressed=true]{flex-grow:2.6}
+.shades button:focus-visible{outline-color:var(--ink);outline-offset:-6px;border-radius:0}
+.worn{display:flex;flex-wrap:wrap;gap:2px 14px;padding-top:16px;font-size:17px}
+.worn b{font-weight:600}
+
+.try{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:28px 64px;align-items:center}
+.try figure{margin:0;position:relative}
+.try figure img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:4px}
+.names{display:flex;flex-wrap:wrap;gap:0 22px;margin-top:22px;margin-left:-4px}
+.names button{appearance:none;background:none;border:0;color:var(--quiet);font:600 17px/1 "Instrument Sans",system-ui,sans-serif;min-height:46px;padding:0 4px;cursor:pointer}
+.names button span{padding-bottom:5px;border-bottom:2px solid transparent}
+.names button:hover{color:var(--ink)}
+.names button[aria-pressed=true]{color:var(--ink)}
+.names button[aria-pressed=true] span{border-color:var(--light)}
+.flip{grid-template-columns:minmax(0,1fr) minmax(0,1.55fr)}
+.flip>:first-child{order:2}
+.plain{appearance:none;margin-top:24px;min-height:50px;padding:0 24px;border:1px solid var(--quiet);border-radius:99px;background:none;color:var(--ink);font:600 17px/1 "Instrument Sans",system-ui,sans-serif;cursor:pointer}
+.plain:hover{border-color:var(--ink);background:var(--raised)}
+#quay2{position:absolute;inset:0;opacity:0;transition:opacity .35s}
+#quay2.gone{opacity:1}
+
+.more{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 48px;margin-top:40px}
+.more p{margin-top:6px;color:var(--quiet)}
+
+.private{background:var(--light);color:var(--on)}
+.private .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px 72px;align-items:end}
+.private h2{font-size:clamp(34px,5vw,58px)}
+
+.install{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:48px 80px;align-items:start}
+ol{list-style:none;counter-reset:s;margin-top:30px;display:grid;gap:24px}
+ol li{counter-increment:s;display:grid;grid-template-columns:40px minmax(0,1fr);gap:0 14px}
+ol li::before{content:counter(s);font:500 26px/1.1 "Spline Sans Mono",ui-monospace,monospace;color:var(--light)}
+ol p{grid-column:2;color:var(--quiet);margin-top:2px}
+.side{background:var(--panel);border-radius:4px;padding:clamp(22px,3vw,34px)}
+.side ul{list-style:none;margin-top:14px;display:grid;gap:12px}
+.side li{color:var(--quiet)}
+.side li b{color:var(--ink);font-weight:600}
+.side .button{margin-top:26px}
+
+details{border-top:1px solid var(--line)}
+details:last-child{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font-weight:600;font-size:19px;padding:18px 40px 18px 0;list-style:none;position:relative}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";position:absolute;right:8px;top:50%;width:9px;height:9px;border:solid var(--quiet);border-width:0 2px 2px 0;transform:translateY(-70%) rotate(45deg)}
+details[open] summary::after{transform:translateY(-20%) rotate(225deg)}
+details p{color:var(--quiet);max-width:68ch;padding-bottom:20px}
+details p+p{margin-top:-8px}
+.asks{margin-top:30px}
+code{font-family:"Spline Sans Mono",ui-monospace,monospace;font-size:.9em;overflow-wrap:anywhere}
+
+footer{background:var(--panel);padding-block:36px;font-size:15px;color:var(--quiet)}
+footer .wrap{display:grid;gap:10px}
+.draft{background:var(--ink);color:#161616;font-size:15px;text-align:center;padding:9px 20px}
+
+@media(max-width:860px){
+ .start,.face,.try,.flip,.private .wrap,.install{grid-template-columns:minmax(0,1fr)}
+ .flip>:first-child{order:0}
+ .more{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:560px){
+ header nav{display:none}
+ .photo{height:36vh;min-height:210px}
+ .more{grid-template-columns:minmax(0,1fr);gap:26px}
+ dl div{grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<p class="draft" id="draft" hidden>The download opens soon.</p>
+<header class="wrap">
+  <a class="name" href="#top" id="top"><svg viewBox="24 30 60 54" fill="none" stroke-linecap="round" aria-hidden="true"><path d="M34 38v12M41 38v22M67 38v22M74 38v12M47.5 38v30M60.5 38v30" stroke="#f2f2f2" stroke-width="3.5"/><path d="M54 38v38" stroke="#ff7a3d" stroke-width="4.5"/></svg>VELORA</a>
+  <nav aria-label="Page"><a href="#tools">Tools</a><a href="#install">Install</a><a href="#questions">Questions</a></nav>
+  <a class="button small" data-get href="#install">Download</a>
+</header>
+
+<main>
+<div class="photo"><img id="under" src="img/sun-4.jpg" alt="Sunset over the water in Venice"><img id="over" src="img/sun-4.jpg" alt=""></div>
+<div class="ruler" id="ruler" role="slider" tabindex="0" aria-label="Temperature" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0">
+  <output id="value">0</output>
+  <canvas id="ticks"></canvas>
+  <p>Temperature. Drag the ruler, as you would in the app.</p>
+</div>
+
+<div class="wrap start">
+  <div>
+    <h1>A free photo editor that never goes online</h1>
+    <p>Reshape faces, add makeup, clean up a background and save at full size. VELORA does it all on your Android phone, with no account, no ads and no fees.</p>
+  </div>
+  <div class="get">
+    <a class="button" data-get href="#install">Download for Android</a>
+    <p>Version 1.0, 56 MB. For Android 10 or newer.</p>
+  </div>
+</div>
+
+<section class="on" id="tools">
+  <div class="wrap face">
+    <div>
+      <h2>Fine control over every face</h2>
+      <p>VELORA finds each face in the photo and gives it its own 35 sliders. Change both sides together or only the left or right. If a face is missed, you can place the points by hand.</p>
+    </div>
+    <dl>
+      <div><dt>Face</dt><dd>Slim, jaw, chin, V shape, cheekbones, temples, hairline, double chin, symmetry</dd></div>
+      <div><dt>Eyes and brows</dt><dd>Size, distance, height, tilt, arch, thickness</dd></div>
+      <div><dt>Nose and mouth</dt><dd>Bridge, tip, width, upper lip, lower lip, smile</dd></div>
+      <div><dt>Body</dt><dd>Stretch, slim and resize the part you mark</dd></div>
+      <div><dt>Brushes</dt><dd>Warp, shrink, swell and twirl, with Restore to undo a spot and Protect to keep one still</dd></div>
+    </dl>
+  </div>
+  <div class="shades" id="shades" role="group" aria-label="Lip shades"></div>
+  <div class="wrap"><p class="worn"><b id="shade"></b><span class="quiet">One of ten lip shades, or mix your own. There are lashes, blush, contour and eyeliner too, and ten full looks to start from.</span></p></div>
+</section>
+
+<section>
+  <div class="wrap try">
+    <figure><img id="villa" src="img/filter-0.jpg" alt="A yellow and red brick villa, shown with the chosen filter" loading="lazy" width="1000" height="750"></figure>
+    <div>
+      <h2>Twelve filters, and the sliders behind them</h2>
+      <p class="lead">Set how strong a filter is, then keep going with light, colour, curves and a mixer for single colours.</p>
+      <div class="names" id="filters" role="group" aria-label="Filters"></div>
+    </div>
+  </div>
+</section>
+
+<section class="on">
+  <div class="wrap try flip">
+    <figure><img src="img/quay-before.jpg" alt="A rusty mooring post on a stone quay" loading="lazy" width="1200" height="900"><img id="quay2" src="img/quay-after.jpg" alt="" loading="lazy" width="1200" height="900"></figure>
+    <div>
+      <h2>Paint over it and it goes</h2>
+      <p class="lead">Remove fills the gap from the rest of the photo. It works best on small things and plain backgrounds. Heal, Patch and Clone handle the details, and Mosaic and Blur hide what should stay private.</p>
+      <button class="plain" id="remove" aria-pressed="false">Remove the post</button>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Everything else you reach for</h2>
+    <div class="more">
+      <div><h3>Cutout and backgrounds</h3><p>Lift a person or object off the photo, then add a colour behind it or save it as a clear PNG.</p></div>
+      <div><h3>Draw, text and shapes</h3><p>Pens, neon, sparkles, eight fonts and shapes that you can still change later.</p></div>
+      <div><h3>Crop and straighten</h3><p>Fixed ratios or free, with tilt, corner and lens correction.</p></div>
+      <div><h3>Detail and skin</h3><p>Smooth skin and keep the pores, reduce noise, or sharpen a soft photo.</p></div>
+      <div><h3>Drafts that stay</h3><p>Every edit can be undone, even after you close the app. The original photo is never changed.</p></div>
+      <div><h3>Full size saving</h3><p>Save a JPEG or PNG to your gallery at the size you shot it.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="private">
+  <div class="wrap">
+    <h2>VELORA has no way to send your photos anywhere</h2>
+    <p>The app does not ask Android for internet access, so it cannot send anything. A photo leaves your phone only when you share it yourself.</p>
+  </div>
+</section>
+
+<section id="install">
+  <div class="wrap install">
+    <div>
+      <h2>Install it in a few taps</h2>
+      <ol>
+        <li><h3>Download the file on your phone</h3><p>Open this page on the phone and tap Download. If the browser warns about APK files, choose to keep it.</p></li>
+        <li><h3>Open the file</h3><p>Tap the finished download, or find <code>velora-1.0.apk</code> in your Downloads folder.</p></li>
+        <li><h3>Allow the install</h3><p>Android asks once whether your browser may install apps. Turn it on, go back, and tap Install. You can turn it off again after.</p></li>
+        <li><h3>Choose a photo</h3><p>VELORA opens straight to your drafts. There is nothing to sign up for.</p></li>
+      </ol>
+    </div>
+    <div class="side">
+      <h3>Will it work on my phone?</h3>
+      <ul>
+        <li><b>Android 10 or newer.</b> Look in Settings, About phone.</li>
+        <li><b>A 64-bit ARM processor.</b> Most phones that run Android 10 or newer have one.</li>
+        <li><b>Some free space.</b> The download is 56 MB, and drafts keep a copy of each photo.</li>
+        <li><b>Not for iPhone.</b> VELORA is made for Android only, and laid out for phones held upright.</li>
+      </ul>
+      <a class="button" data-get href="#install">Download for Android</a>
+    </div>
+  </div>
+</section>
+
+<section class="on" id="questions">
+  <div class="wrap">
+    <h2>Questions</h2>
+    <div class="asks">
+      <details><summary>Android says the developer is not verified. What now?</summary>
+        <p>Google is adding a check for apps installed outside its store. It already runs in Brazil, Indonesia, Singapore and Thailand, and starts reaching other countries in January 2027.</p>
+        <p>If your phone blocks the install, Android has a one-time setup for apps from unverified developers. It is in Developer options, includes a restart and a wait of one day, and then lets you choose Install anyway. Only do this for apps you trust.</p></details>
+      <details><summary>Is it really free?</summary><p>Yes. There is no paid version, no trial and no ads.</p></details>
+      <details><summary>How do I get updates?</summary><p>VELORA has no internet access, so it cannot tell you about a new version. Come back to this page, download the newer file and install it over the old one. Your drafts stay.</p></details>
+      <details><summary>What happens to my drafts if I uninstall?</summary><p>They are deleted with the app. Photos you saved are in your gallery under Pictures/VELORA, and those stay.</p></details>
+      <details><summary>Does it use AI to change my photo?</summary><p>Small models on the phone find faces, people and objects, so the tools know where to work. Nothing in your photo is generated by AI.</p></details>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">
+  <p>VELORA 1.0. The licences of everything inside the app are listed there under Settings, Licences.</p>
+  <p>The photos on this page are from <a href="https://polyhaven.com/a/venice_sunset">Venice Sunset</a> by Greg Zaal, Poly Haven, CC0. Every edit shown was made with VELORA’s own image engine.</p>
+</div></footer>
+
+<script>
+{
+// Put the address of the APK here to switch the download on.
+const APK = '';
+const $ = id => document.getElementById(id);
+if (APK) document.querySelectorAll('[data-get]').forEach(a => a.href = APK); else $('draft').hidden = false;
+
+// The ruler: one photo for every 25 steps, made by the app's engine, blended in between.
+const step = 4, ruler = $('ruler'), ticks = $('ticks'), under = $('under'), over = $('over');
+const sun = i => `img/sun-${i}.jpg`, ready = {4: 1};
+let value = 0;
+const text = v => v > 0 ? '+' + v : v < 0 ? '\u2212' + -v : '0';
+const place = (img, i) => { if (ready[i] && img.dataset.i !== String(i)) { img.src = sun(i); img.dataset.i = i; } };
+function draw() {
+  const v = Math.round(value), at = (value + 100) / 25, low = Math.min(7, Math.floor(at));
+  $('value').textContent = text(v);
+  ruler.setAttribute('aria-valuenow', v);
+  place(under, low); place(over, low + 1);
+  over.style.opacity = at - low;
+  const w = ticks.clientWidth, d = devicePixelRatio || 1, c = ticks.getContext('2d');
+  if (ticks.width !== Math.round(w * d)) { ticks.width = Math.round(w * d); ticks.height = 50 * d; }
+  c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, w, 50); c.lineCap = 'round';
+  const gap = 2 * step, first = -100;
+  for (let i = 0; i <= 100; i++) {
+    const x = w / 2 + (first + i * 2 - value) * step;
+    if (x < -2 || x > w + 2) continue;
+    const big = i % 10 === 0;
+    c.beginPath(); c.moveTo(x, big ? 10 : i % 5 === 0 ? 19 : 25); c.lineTo(x, 42);
+    c.lineWidth = big ? 1.75 : 1; c.strokeStyle = big ? '#f2f2f2' : '#7c7c7c'; c.stroke();
+  }
+  c.beginPath(); c.moveTo(w / 2, 3); c.lineTo(w / 2, 47); c.lineWidth = 3.5; c.strokeStyle = '#ff7a3d'; c.stroke();
+}
+const to = v => { value = Math.max(-100, Math.min(100, v)); draw(); };
+let from = null;
+ruler.addEventListener('pointerdown', e => { from = [e.clientX, value]; ruler.setPointerCapture(e.pointerId); });
+ruler.addEventListener('pointermove', e => { if (from) to(from[1] - (e.clientX - from[0]) / step); });
+for (const n of ['pointerup', 'pointercancel']) ruler.addEventListener(n, () => { from = null; });
+ruler.addEventListener('dblclick', () => to(0));
+ruler.addEventListener('keydown', e => {
+  const v = {ArrowLeft: value - 5, ArrowDown: value - 5, ArrowRight: value + 5, ArrowUp: value + 5, Home: -100, End: 100}[e.key];
+  if (v !== undefined) { e.preventDefault(); to(v); }
+});
+new ResizeObserver(draw).observe(ticks);
+addEventListener('load', () => { for (let i = 0; i < 9; i++) { const m = new Image(); m.onload = () => { ready[i] = 1; draw(); }; m.src = sun(i); } });
+
+// Lip shades, as they are named in the app.
+const shades = [['Nude rose', 'B8645C'], ['Peach nude', 'C98570'], ['Coral', 'E07A5F'], ['Pink', 'E0607E'], ['Cherry red', 'BA1A30'], ['Rosewood', '9E4A4F'], ['Mauve', 'A65B78'], ['Terracotta', 'A8583C'], ['Brick', '7A2B2B'], ['Plum', '6E1F42']];
+$('shades').innerHTML = shades.map(([n, c]) => `<button style="background:#${c}" aria-label="${n}"></button>`).join('');
+const pick = (box, b) => { for (const x of box.children) x.setAttribute('aria-pressed', x === b); };
+const wear = i => { pick($('shades'), $('shades').children[i]); $('shade').textContent = shades[i][0]; };
+[...$('shades').children].forEach((b, i) => { b.onclick = () => wear(i); b.onpointerenter = e => { if (e.pointerType === 'mouse') wear(i); }; });
+wear(4);
+
+const filters = ['Original', 'Dune', 'Linen', 'Harbor', 'Ember', 'Moss', 'Dusk', 'Noon', 'Petal', 'Slate', 'Reel', 'Cinder', 'Fog'];
+$('filters').innerHTML = filters.map(n => `<button><span>${n}</span></button>`).join('');
+const filter = i => { pick($('filters'), $('filters').children[i]); $('villa').src = `img/filter-${i}.jpg`; };
+[...$('filters').children].forEach((b, i) => b.onclick = () => filter(i));
+filter(4);
+
+$('remove').onclick = () => {
+  const gone = $('quay2').classList.toggle('gone');
+  $('remove').textContent = gone ? 'Bring it back' : 'Remove the post';
+  $('remove').setAttribute('aria-pressed', gone);
+};
+}
+</script>
+</body>
+</html>

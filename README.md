@@ -9,7 +9,7 @@ Get the newest APK from [Releases](https://github.com/AENCRUZ/velora/releases/la
 - Android 10 or newer
 - A phone with a 64-bit ARM processor, which most phones with Android 10 or newer have
 
-This repository holds the downloads. The source code is not published here.
+This repository holds the downloads and the website. The source code is not published here.
 
 ## Check your download
 
