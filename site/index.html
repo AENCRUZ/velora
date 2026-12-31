@@ -297,7 +297,7 @@ try{if(sessionStorage.opened||location.hash)document.documentElement.className='
 <script>
 {
 // Put the address of the APK here to switch the download on.
-const APK = '';
+const APK = 'https://github.com/AENCRUZ/velora/releases/download/v1.0/velora-1.0.apk';
 const $ = id => document.getElementById(id);
 if (APK) document.querySelectorAll('[data-get]').forEach(a => a.href = APK); else $('draft').hidden = false;
 
