@@ -83,6 +83,12 @@ dd{color:var(--quiet)}
 #quay2{position:absolute;inset:0;opacity:0;transition:opacity .35s}
 #quay2.gone{opacity:1}
 
+.screens{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,4vw,56px);margin-top:40px;max-width:980px}
+.screens figure{margin:0}
+.screens img{width:100%;border:1px solid var(--line);border-radius:clamp(14px,2vw,26px)}
+.screens figcaption{margin-top:14px;color:var(--quiet)}
+.screens b{display:block;color:var(--ink);font-weight:600}
+
 .more{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 48px;margin-top:40px}
 .more p{margin-top:6px;color:var(--quiet)}
 
@@ -122,6 +128,8 @@ footer .wrap{display:grid;gap:10px}
  .more{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:560px){
+ .screens{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;margin-inline:-20px;padding-inline:20px;scroll-padding-inline:20px}
+ .screens figure{flex:0 0 68%;scroll-snap-align:start}
  header nav{display:none}
  .photo{height:36vh;min-height:210px}
  .more{grid-template-columns:minmax(0,1fr);gap:26px}
@@ -176,6 +184,17 @@ footer .wrap{display:grid;gap:10px}
 </section>
 
 <section>
+  <div class="wrap">
+    <h2>The photo stays big, the tools stay below</h2>
+    <div class="screens" tabindex="0" role="group" aria-label="Screens from the app">
+      <figure><img src="img/app-adjust.jpg" alt="The Adjust tool, with a sunset photo above the exposure ruler" loading="lazy" width="720" height="1560"><figcaption><b>Adjust</b>One ruler for every slider.</figcaption></figure>
+      <figure><img src="img/app-filters.jpg" alt="The Filters tool, with a small preview of each filter" loading="lazy" width="720" height="1560"><figcaption><b>Filters</b>Each one previewed on your own photo.</figcaption></figure>
+      <figure><img src="img/app-clean.jpg" alt="The Clean up tool, with a sunset photo above its brushes" loading="lazy" width="720" height="1560"><figcaption><b>Clean up</b>Brushes that work right on the photo.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="on">
   <div class="wrap try">
     <figure><img id="villa" src="img/filter-0.jpg" alt="A yellow and red brick villa, shown with the chosen filter" loading="lazy" width="1000" height="750"></figure>
     <div>
@@ -186,7 +205,7 @@ footer .wrap{display:grid;gap:10px}
   </div>
 </section>
 
-<section class="on">
+<section>
   <div class="wrap try flip">
     <figure><img src="img/quay-before.jpg" alt="A rusty mooring post on a stone quay" loading="lazy" width="1200" height="900"><img id="quay2" src="img/quay-after.jpg" alt="" loading="lazy" width="1200" height="900"></figure>
     <div>
@@ -197,7 +216,7 @@ footer .wrap{display:grid;gap:10px}
   </div>
 </section>
 
-<section>
+<section class="on">
   <div class="wrap">
     <h2>Everything else you reach for</h2>
     <div class="more">
